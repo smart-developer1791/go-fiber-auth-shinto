@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: go-fiber-auth-shinto
+    env: go
+    plan: free
+    buildCommand: |
+      if [ ! -f go.mod ]; then
+        go mod init shinto-shrine
+      fi
+      go mod tidy
+      go build -o shinto-shrine .
+    startCommand: ./shinto-shrine

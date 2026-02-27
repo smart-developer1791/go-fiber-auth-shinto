@@ -1,0 +1,675 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>神社 | Bind Your Spirit</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script
+      defer
+      src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"
+    ></script>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700&display=swap");
+
+      :root {
+        --torii-red: #b91c1c;
+        --torii-dark: #7f1d1d;
+        --gold: #d4af37;
+      }
+
+      body {
+        font-family: "Noto Serif JP", serif;
+      }
+
+      .shrine-bg {
+        background: linear-gradient(
+          180deg,
+          #0a0a12 0%,
+          #1a1a2e 50%,
+          #16213e 100%
+        );
+      }
+
+      @keyframes toriiFloat {
+        0%,
+        100% {
+          transform: translateY(0) rotateY(-5deg);
+        }
+        50% {
+          transform: translateY(-10px) rotateY(5deg);
+        }
+      }
+
+      @keyframes omamoriSway {
+        0%,
+        100% {
+          transform: rotate(-5deg) translateY(0);
+        }
+        50% {
+          transform: rotate(5deg) translateY(-10px);
+        }
+      }
+
+      @keyframes incenseRise {
+        0% {
+          transform: translateY(0) scaleX(1);
+          opacity: 0.6;
+        }
+        50% {
+          transform: translateY(-50vh) scaleX(1.5);
+          opacity: 0.3;
+        }
+        100% {
+          transform: translateY(-100vh) scaleX(2);
+          opacity: 0;
+        }
+      }
+
+      @keyframes lanternGlow {
+        0%,
+        100% {
+          filter: brightness(1) drop-shadow(0 0 10px rgba(255, 200, 100, 0.5));
+        }
+        50% {
+          filter: brightness(1.2) drop-shadow(0 0 20px rgba(255, 200, 100, 0.8));
+        }
+      }
+
+      @keyframes spiritFloat {
+        0%,
+        100% {
+          transform: translateY(0) translateX(0);
+          opacity: 0.3;
+        }
+        25% {
+          transform: translateY(-20px) translateX(10px);
+          opacity: 0.6;
+        }
+        50% {
+          transform: translateY(-10px) translateX(-10px);
+          opacity: 0.4;
+        }
+        75% {
+          transform: translateY(-30px) translateX(5px);
+          opacity: 0.5;
+        }
+      }
+
+      @keyframes koiSwim {
+        0% {
+          transform: translateX(-100vw) rotate(5deg);
+        }
+        50% {
+          transform: translateX(0) rotate(-5deg);
+        }
+        100% {
+          transform: translateX(100vw) rotate(5deg);
+        }
+      }
+
+      @keyframes ripple {
+        0% {
+          transform: scale(1);
+          opacity: 0.5;
+        }
+        100% {
+          transform: scale(3);
+          opacity: 0;
+        }
+      }
+
+      .torii-gate {
+        animation: toriiFloat 8s ease-in-out infinite;
+      }
+      .omamori {
+        animation: omamoriSway 4s ease-in-out infinite;
+      }
+      .incense-smoke {
+        animation: incenseRise 8s linear infinite;
+      }
+      .lantern {
+        animation: lanternGlow 3s ease-in-out infinite;
+      }
+      .spirit {
+        animation: spiritFloat 6s ease-in-out infinite;
+      }
+      .koi {
+        animation: koiSwim 20s linear infinite;
+      }
+
+      .form-input {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(212, 175, 55, 0.3);
+        transition: all 0.3s ease;
+      }
+
+      .form-input:focus {
+        background: rgba(255, 255, 255, 0.1);
+        border-color: var(--gold);
+        box-shadow: 0 0 20px rgba(212, 175, 55, 0.3);
+      }
+
+      .form-input.error {
+        border-color: #ef4444;
+      }
+      .form-input.valid {
+        border-color: #10b981;
+      }
+
+      .shrine-card {
+        background: linear-gradient(
+          135deg,
+          rgba(20, 20, 35, 0.9) 0%,
+          rgba(30, 30, 50, 0.8) 100%
+        );
+        border: 1px solid rgba(212, 175, 55, 0.2);
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      }
+
+      .torii-button {
+        background: linear-gradient(
+          135deg,
+          var(--torii-red) 0%,
+          var(--torii-dark) 100%
+        );
+      }
+
+      .strength-bar {
+        transition: all 0.3s ease;
+      }
+
+      .error-shake {
+        animation: shake 0.5s ease-in-out;
+      }
+
+      @keyframes shake {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        25% {
+          transform: translateX(-10px);
+        }
+        75% {
+          transform: translateX(10px);
+        }
+      }
+    </style>
+  </head>
+  <body
+    class="shrine-bg min-h-screen overflow-x-hidden relative flex items-center justify-center py-12"
+    x-data="registerForm()"
+  >
+    <!-- Incense Smoke -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden">
+      <template x-for="i in 8" :key="i">
+        <div
+          class="incense-smoke absolute bottom-0 w-1 bg-gradient-to-t from-gray-400/30 to-transparent rounded-full"
+          :style="`left: ${10 + i * 12}%; height: ${100 + Math.random() * 100}px; animation-delay: ${i * 0.8}s;`"
+        ></div>
+      </template>
+    </div>
+
+    <!-- Spirit Orbs -->
+    <div class="fixed inset-0 pointer-events-none">
+      <template x-for="i in 12" :key="'spirit-'+i">
+        <div
+          class="spirit absolute w-2 h-2 rounded-full bg-amber-200/40"
+          :style="`left: ${Math.random() * 100}%; top: ${Math.random() * 100}%; animation-delay: ${i * 0.5}s;`"
+        ></div>
+      </template>
+    </div>
+
+    <!-- Koi Fish -->
+    <div class="fixed bottom-20 pointer-events-none">
+      <div class="koi text-4xl" style="animation-delay: 0s">🐟</div>
+    </div>
+    <div class="fixed bottom-32 pointer-events-none">
+      <div class="koi text-3xl" style="animation-delay: 5s">🐠</div>
+    </div>
+
+    <!-- Torii Gates Background -->
+    <div
+      class="fixed inset-0 flex items-end justify-center pointer-events-none"
+      style="perspective: 1000px"
+    >
+      <div
+        class="torii-gate absolute bottom-20 opacity-20"
+        style="animation-delay: 1s"
+      >
+        <svg
+          width="300"
+          height="250"
+          viewBox="0 0 300 250"
+          class="text-red-800"
+        >
+          <rect x="20" y="40" width="20" height="210" fill="currentColor" />
+          <rect x="260" y="40" width="20" height="210" fill="currentColor" />
+          <rect
+            x="0"
+            y="20"
+            width="300"
+            height="25"
+            rx="3"
+            fill="currentColor"
+          />
+          <rect x="10" y="50" width="280" height="15" fill="currentColor" />
+        </svg>
+      </div>
+      <div
+        class="torii-gate absolute bottom-10 opacity-40"
+        style="animation-delay: 0.5s"
+      >
+        <svg
+          width="500"
+          height="400"
+          viewBox="0 0 300 250"
+          class="text-red-700"
+        >
+          <rect x="20" y="40" width="20" height="210" fill="currentColor" />
+          <rect x="260" y="40" width="20" height="210" fill="currentColor" />
+          <rect
+            x="0"
+            y="20"
+            width="300"
+            height="25"
+            rx="3"
+            fill="currentColor"
+          />
+          <rect x="10" y="50" width="280" height="15" fill="currentColor" />
+        </svg>
+      </div>
+    </div>
+
+    <!-- Floating Lanterns -->
+    <div class="fixed inset-0 pointer-events-none">
+      <div
+        class="lantern absolute top-20 left-10 text-6xl"
+        style="animation-delay: 0s"
+      >
+        🏮
+      </div>
+      <div
+        class="lantern absolute top-32 right-16 text-5xl"
+        style="animation-delay: 1s"
+      >
+        🏮
+      </div>
+      <div
+        class="lantern absolute bottom-40 left-20 text-4xl"
+        style="animation-delay: 0.5s"
+      >
+        🏮
+      </div>
+      <div
+        class="lantern absolute bottom-32 right-10 text-5xl"
+        style="animation-delay: 1.5s"
+      >
+        🏮
+      </div>
+    </div>
+
+    <!-- Floating Omamori -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden">
+      <div
+        class="omamori absolute top-1/4 left-10 flex flex-col items-center"
+        style="animation-delay: 0s"
+      >
+        <div class="w-1 h-8 bg-amber-600"></div>
+        <div
+          class="w-12 h-20 bg-gradient-to-b from-blue-700 to-blue-900 rounded-b-lg flex items-center justify-center border-2 border-amber-500"
+        >
+          <span class="text-amber-300 text-xs">学</span>
+        </div>
+      </div>
+      <div
+        class="omamori absolute top-1/3 right-8 flex flex-col items-center"
+        style="animation-delay: 1s"
+      >
+        <div class="w-1 h-8 bg-amber-600"></div>
+        <div
+          class="w-12 h-20 bg-gradient-to-b from-pink-700 to-pink-900 rounded-b-lg flex items-center justify-center border-2 border-amber-500"
+        >
+          <span class="text-amber-300 text-xs">愛</span>
+        </div>
+      </div>
+      <div
+        class="omamori absolute bottom-1/4 left-16 flex flex-col items-center"
+        style="animation-delay: 2s"
+      >
+        <div class="w-1 h-8 bg-amber-600"></div>
+        <div
+          class="w-12 h-20 bg-gradient-to-b from-yellow-600 to-yellow-800 rounded-b-lg flex items-center justify-center border-2 border-amber-500"
+        >
+          <span class="text-amber-300 text-xs">財</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Register Card -->
+    <div
+      class="shrine-card rounded-2xl p-8 w-full max-w-md mx-4 relative z-10 backdrop-blur-sm"
+      :class="{'error-shake': hasError}"
+    >
+      <!-- Header -->
+      <div class="text-center mb-6">
+        <div class="text-5xl mb-3">🌸</div>
+        <h1 class="text-2xl font-bold text-amber-400 mb-1">魂を結ぶ</h1>
+        <p class="text-gray-400 text-sm">Bind Your Spirit to the Shrine</p>
+      </div>
+
+      <!-- Form -->
+      <form @submit.prevent="submit" class="space-y-5">
+        <!-- Email Field -->
+        <div class="space-y-1">
+          <label class="block text-amber-300 text-sm font-medium">
+            <span class="flex items-center gap-2">
+              <span>📿</span> Sacred Name (Email)
+            </span>
+          </label>
+          <input
+            type="email"
+            x-model="form.email"
+            @input.debounce.500ms="validateEmail"
+            @blur="validateEmail"
+            class="form-input w-full px-4 py-3 rounded-lg text-white placeholder-gray-500 focus:outline-none"
+            :class="{'error': errors.email, 'valid': validated.email && !errors.email}"
+            placeholder="yourspirit@shrine.jp"
+          />
+          <div class="h-5">
+            <p
+              x-show="errors.email"
+              x-text="errors.email"
+              class="text-red-400 text-xs flex items-center gap-1"
+              x-transition
+            ></p>
+            <p
+              x-show="validated.email && !errors.email"
+              class="text-green-400 text-xs flex items-center gap-1"
+              x-transition
+            >
+              ✓ Spirit is pure
+            </p>
+          </div>
+        </div>
+
+        <!-- Password Field -->
+        <div class="space-y-1">
+          <label class="block text-amber-300 text-sm font-medium">
+            <span class="flex items-center gap-2">
+              <span>🔑</span> Sacred Word (Password)
+            </span>
+          </label>
+          <div class="relative">
+            <input
+              :type="showPassword ? 'text' : 'password'"
+              x-model="form.password"
+              @input="validatePassword"
+              class="form-input w-full px-4 py-3 rounded-lg text-white placeholder-gray-500 focus:outline-none pr-12"
+              :class="{'error': errors.password}"
+              placeholder="••••••••"
+            />
+            <button
+              type="button"
+              @click="showPassword = !showPassword"
+              class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-amber-400 transition-colors"
+            >
+              <span x-text="showPassword ? '🙈' : '👁️'"></span>
+            </button>
+          </div>
+
+          <!-- Password Strength Meter -->
+          <div class="space-y-1" x-show="form.password.length > 0">
+            <div class="flex gap-1 h-1">
+              <template x-for="i in 5" :key="'str-'+i">
+                <div
+                  class="strength-bar flex-1 rounded-full"
+                  :class="{
+                                     'bg-gray-600': i > passwordStrength.strength,
+                                     'bg-red-500': i <= passwordStrength.strength && passwordStrength.strength <= 1,
+                                     'bg-orange-500': i <= passwordStrength.strength && passwordStrength.strength === 2,
+                                     'bg-yellow-500': i <= passwordStrength.strength && passwordStrength.strength === 3,
+                                     'bg-green-500': i <= passwordStrength.strength && passwordStrength.strength === 4,
+                                     'bg-emerald-400': i <= passwordStrength.strength && passwordStrength.strength >= 5
+                                 }"
+                ></div>
+              </template>
+            </div>
+            <p
+              class="text-xs"
+              :class="{
+                           'text-red-400': passwordStrength.strength <= 1,
+                           'text-orange-400': passwordStrength.strength === 2,
+                           'text-yellow-400': passwordStrength.strength === 3,
+                           'text-green-400': passwordStrength.strength === 4,
+                           'text-emerald-400': passwordStrength.strength >= 5
+                       }"
+              x-text="'✦ ' + passwordStrength.label"
+            ></p>
+          </div>
+          <p
+            x-show="errors.password"
+            x-text="errors.password"
+            class="text-red-400 text-xs"
+            x-transition
+          ></p>
+        </div>
+
+        <!-- Confirm Password Field -->
+        <div class="space-y-1">
+          <label class="block text-amber-300 text-sm font-medium">
+            <span class="flex items-center gap-2">
+              <span>🔐</span> Confirm Sacred Word
+            </span>
+          </label>
+          <input
+            type="password"
+            x-model="form.confirm_password"
+            @input="validateConfirmPassword"
+            class="form-input w-full px-4 py-3 rounded-lg text-white placeholder-gray-500 focus:outline-none"
+            :class="{'error': errors.confirm_password, 'valid': validated.confirm_password}"
+            placeholder="••••••••"
+          />
+          <div class="h-5">
+            <p
+              x-show="errors.confirm_password"
+              x-text="errors.confirm_password"
+              class="text-red-400 text-xs"
+              x-transition
+            ></p>
+            <p
+              x-show="validated.confirm_password && !errors.confirm_password"
+              class="text-green-400 text-xs"
+              x-transition
+            >
+              ✓ Words harmonize
+            </p>
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <button
+          type="submit"
+          :disabled="loading"
+          class="torii-button w-full py-4 rounded-lg text-white font-bold text-lg transition-all duration-300 hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          <span
+            x-show="!loading"
+            class="flex items-center justify-center gap-2"
+          >
+            <span>🌸</span> Bind My Spirit
+          </span>
+          <span x-show="loading" class="flex items-center justify-center gap-2">
+            <svg class="animate-spin h-5 w-5" viewBox="0 0 24 24">
+              <circle
+                class="opacity-25"
+                cx="12"
+                cy="12"
+                r="10"
+                stroke="currentColor"
+                stroke-width="4"
+                fill="none"
+              />
+              <path
+                class="opacity-75"
+                fill="currentColor"
+                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+              />
+            </svg>
+            Weaving spiritual bonds...
+          </span>
+        </button>
+      </form>
+
+      <!-- Login Link -->
+      <div class="mt-6 text-center">
+        <p class="text-gray-400">
+          Already bound to the shrine?
+          <a
+            href="/login"
+            class="text-amber-400 hover:text-amber-300 transition-colors ml-1"
+          >
+            ← Return to portal
+          </a>
+        </p>
+      </div>
+    </div>
+
+    <script>
+      function registerForm() {
+        return {
+          form: { email: "", password: "", confirm_password: "" },
+          errors: {},
+          validated: {},
+          loading: false,
+          showPassword: false,
+          hasError: false,
+          passwordStrength: { strength: 0, label: "Mortal" },
+
+          async validateEmail() {
+            this.errors.email = "";
+            this.validated.email = false;
+
+            if (!this.form.email) return;
+
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.form.email)) {
+              this.errors.email = "Invalid spiritual address format";
+              return;
+            }
+
+            try {
+              const formData = new FormData();
+              formData.append("email", this.form.email);
+              const response = await fetch("/validate/email", {
+                method: "POST",
+                body: formData,
+              });
+              const data = await response.json();
+
+              if (!data.valid && data.message) {
+                this.errors.email = data.message;
+              } else if (data.valid) {
+                this.validated.email = true;
+              }
+            } catch (e) {
+              console.error("Validation error:", e);
+            }
+          },
+
+          async validatePassword() {
+            this.errors.password = "";
+
+            if (!this.form.password) {
+              this.passwordStrength = { strength: 0, label: "Mortal" };
+              return;
+            }
+
+            try {
+              const formData = new FormData();
+              formData.append("password", this.form.password);
+              const response = await fetch("/validate/password", {
+                method: "POST",
+                body: formData,
+              });
+              this.passwordStrength = await response.json();
+            } catch (e) {
+              console.error("Validation error:", e);
+            }
+
+            this.validateConfirmPassword();
+          },
+
+          validateConfirmPassword() {
+            this.errors.confirm_password = "";
+            this.validated.confirm_password = false;
+
+            if (!this.form.confirm_password) return;
+
+            if (this.form.password !== this.form.confirm_password) {
+              this.errors.confirm_password = "Sacred words do not harmonize";
+            } else {
+              this.validated.confirm_password = true;
+            }
+          },
+
+          async submit() {
+            this.errors = {};
+
+            await this.validateEmail();
+            this.validatePassword();
+            this.validateConfirmPassword();
+
+            if (!this.form.email) this.errors.email = "Sacred name required";
+            if (!this.form.password)
+              this.errors.password = "Sacred word required";
+            if (!this.form.confirm_password)
+              this.errors.confirm_password = "Confirmation required";
+            if (this.passwordStrength.strength < 2)
+              this.errors.password = "Sacred word lacks spiritual power";
+
+            if (Object.keys(this.errors).some((k) => this.errors[k])) {
+              this.triggerShake();
+              return;
+            }
+
+            this.loading = true;
+
+            try {
+              const formData = new FormData();
+              formData.append("email", this.form.email);
+              formData.append("password", this.form.password);
+              formData.append("confirm_password", this.form.confirm_password);
+
+              const response = await fetch("/register", {
+                method: "POST",
+                body: formData,
+              });
+
+              const data = await response.json();
+
+              if (data.success) {
+                window.location.href = "/dashboard";
+              } else {
+                data.errors?.forEach((err) => {
+                  this.errors[err.field] = err.message;
+                });
+                this.triggerShake();
+              }
+            } catch (error) {
+              this.errors.email = "The spirits are restless. Try again.";
+              this.triggerShake();
+            } finally {
+              this.loading = false;
+            }
+          },
+
+          triggerShake() {
+            this.hasError = true;
+            setTimeout(() => (this.hasError = false), 500);
+          },
+        };
+      }
+    </script>
+  </body>
+</html>

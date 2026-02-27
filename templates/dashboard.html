@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>神社 | Inner Sanctuary</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script
+      defer
+      src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"
+    ></script>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700&display=swap");
+      body {
+        font-family: "Noto Serif JP", serif;
+      }
+
+      .shrine-bg {
+        background: linear-gradient(
+          180deg,
+          #0a0a12 0%,
+          #1a1a2e 50%,
+          #16213e 100%
+        );
+      }
+
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-20px);
+        }
+      }
+
+      @keyframes spiritGlow {
+        0%,
+        100% {
+          opacity: 0.3;
+          filter: blur(10px);
+        }
+        50% {
+          opacity: 0.6;
+          filter: blur(15px);
+        }
+      }
+
+      @keyframes incenseRise {
+        0% {
+          transform: translateY(0) scaleX(1);
+          opacity: 0.5;
+        }
+        100% {
+          transform: translateY(-200px) scaleX(2);
+          opacity: 0;
+        }
+      }
+
+      @keyframes lanternGlow {
+        0%,
+        100% {
+          filter: brightness(1) drop-shadow(0 0 10px rgba(255, 200, 100, 0.5));
+        }
+        50% {
+          filter: brightness(1.2) drop-shadow(0 0 20px rgba(255, 200, 100, 0.8));
+        }
+      }
+
+      .float {
+        animation: float 6s ease-in-out infinite;
+      }
+      .spirit-glow {
+        animation: spiritGlow 4s ease-in-out infinite;
+      }
+      .lantern {
+        animation: lanternGlow 3s ease-in-out infinite;
+      }
+
+      .incense {
+        animation: incenseRise 6s linear infinite;
+      }
+
+      .sanctuary-card {
+        background: linear-gradient(
+          135deg,
+          rgba(20, 20, 35, 0.95) 0%,
+          rgba(30, 30, 50, 0.9) 100%
+        );
+        border: 1px solid rgba(212, 175, 55, 0.3);
+        box-shadow:
+          0 25px 50px -12px rgba(0, 0, 0, 0.5),
+          inset 0 0 60px rgba(212, 175, 55, 0.05);
+      }
+
+      .exit-button {
+        background: linear-gradient(135deg, #7f1d1d 0%, #450a0a 100%);
+        border: 1px solid rgba(212, 175, 55, 0.3);
+      }
+
+      .exit-button:hover {
+        background: linear-gradient(135deg, #991b1b 0%, #7f1d1d 100%);
+        box-shadow: 0 0 30px rgba(185, 28, 28, 0.5);
+      }
+    </style>
+  </head>
+  <body
+    class="shrine-bg min-h-screen flex flex-col"
+    x-data="{ showLogoutModal: false }"
+  >
+    <!-- Ambient Effects -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden">
+      <!-- Spirit Orbs -->
+      <template x-for="i in 15" :key="'orb-'+i">
+        <div
+          class="spirit-glow absolute w-4 h-4 rounded-full bg-amber-300/30"
+          :style="`left: ${Math.random() * 100}%; top: ${Math.random() * 100}%; animation-delay: ${i * 0.3}s;`"
+        ></div>
+      </template>
+
+      <!-- Incense Smoke -->
+      <template x-for="i in 6" :key="'smoke-'+i">
+        <div
+          class="incense absolute bottom-0 w-1 bg-gradient-to-t from-white/30 to-transparent rounded-full"
+          :style="`left: ${15 + i * 15}%; height: ${50 + Math.random() * 50}px; animation-delay: ${i * 1}s;`"
+        ></div>
+      </template>
+    </div>
+
+    <!-- Floating Lanterns -->
+    <div class="fixed inset-0 pointer-events-none">
+      <div
+        class="lantern absolute top-10 left-5 text-4xl"
+        style="animation-delay: 0s"
+      >
+        🏮
+      </div>
+      <div
+        class="lantern absolute top-20 right-10 text-3xl"
+        style="animation-delay: 1s"
+      >
+        🏮
+      </div>
+      <div
+        class="lantern absolute bottom-20 left-10 text-3xl"
+        style="animation-delay: 0.5s"
+      >
+        🏮
+      </div>
+      <div
+        class="lantern absolute bottom-10 right-5 text-4xl"
+        style="animation-delay: 1.5s"
+      >
+        🏮
+      </div>
+    </div>
+
+    <!-- Header -->
+    <header
+      class="relative z-10 p-4 flex justify-between items-center border-b border-amber-900/30"
+    >
+      <div class="flex items-center gap-3">
+        <span class="text-3xl">⛩️</span>
+        <div>
+          <h1 class="text-amber-400 font-bold text-lg">Inner Sanctuary</h1>
+          <p class="text-amber-600/70 text-xs">{{.Email}}</p>
+        </div>
+      </div>
+      <form action="/logout" method="POST">
+        <button
+          type="submit"
+          class="exit-button px-6 py-2 rounded-lg text-amber-200 font-medium transition-all duration-300 flex items-center gap-2"
+        >
+          <span>🚪</span>
+          <span>Leave Shrine</span>
+        </button>
+      </form>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex items-center justify-center p-8 relative z-10">
+      <div class="sanctuary-card rounded-3xl p-12 max-w-lg w-full text-center">
+        <!-- Floating Icon -->
+        <div class="float mb-8">
+          <div class="text-8xl">🙏</div>
+        </div>
+
+        <!-- Welcome Message -->
+        <h2 class="text-3xl font-bold text-amber-400 mb-4">
+          Welcome, Sacred Pilgrim
+        </h2>
+        <p class="text-gray-400 mb-8">
+          Your spirit has been bound to this sacred place.
+          <br />The shrine keepers watch over you.
+        </p>
+
+        <!-- Decorative Divider -->
+        <div class="flex items-center justify-center gap-4 mb-8">
+          <div
+            class="h-px w-16 bg-gradient-to-r from-transparent to-amber-600/50"
+          ></div>
+          <span class="text-amber-500">✦</span>
+          <div
+            class="h-px w-16 bg-gradient-to-l from-transparent to-amber-600/50"
+          ></div>
+        </div>
+
+        <!-- Blessings -->
+        <div class="grid grid-cols-3 gap-4">
+          <div class="p-4 rounded-xl bg-red-900/20 border border-red-800/30">
+            <div class="text-2xl mb-2">❤️</div>
+            <p class="text-red-300 text-xs">Health</p>
+          </div>
+          <div
+            class="p-4 rounded-xl bg-yellow-900/20 border border-yellow-800/30"
+          >
+            <div class="text-2xl mb-2">💰</div>
+            <p class="text-yellow-300 text-xs">Fortune</p>
+          </div>
+          <div class="p-4 rounded-xl bg-pink-900/20 border border-pink-800/30">
+            <div class="text-2xl mb-2">💕</div>
+            <p class="text-pink-300 text-xs">Love</p>
+          </div>
+        </div>
+
+        <!-- Fortune Slip -->
+        <div
+          class="mt-8 p-6 rounded-xl bg-amber-900/10 border border-amber-700/20"
+        >
+          <p class="text-amber-300/80 text-sm italic">
+            "The journey of a thousand miles begins with a single step into the
+            shrine."
+          </p>
+          <p class="text-amber-500/50 text-xs mt-2">— Ancient Proverb</p>
+        </div>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="relative z-10 p-4 text-center border-t border-amber-900/30">
+      <p class="text-amber-600/50 text-sm">
+        ⛩️ Protected by the Kami • 神社 Shinto Shrine
+      </p>
+    </footer>
+  </body>
+</html>
